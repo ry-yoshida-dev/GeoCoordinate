@@ -9,6 +9,7 @@ Text notation of latitudes and longitudes in degrees, minutes and seconds, such 
 | Component | Description |
 |-----------|-------------|
 | [notation.py](./notation.py) | `SexagesimalNotation`, parsing and formatting of latitudes and longitudes |
+| [components.py](./components.py) | `SexagesimalComponents`, the degrees, minutes and seconds of one angle as written, their pattern and validation |
 | [text.py](./text.py) | `SexagesimalText`, the latitude and longitude texts of a set of coordinates |
 
 ## Examples

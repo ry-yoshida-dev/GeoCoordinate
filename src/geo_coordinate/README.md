@@ -9,7 +9,7 @@ Array-based geographic coordinates on top of `units.Angle` and `units.Length`. E
 | Component | Description |
 |-----------|-------------|
 | [base.py](./base.py) | `GeoCoordinateBase`, shared validation into read-only copies, broadcasting of lengths, haversine `distance_to`, bearings, destinations, `relocated` and sexagesimal output |
-| [coordinate.py](./coordinate.py) | `GeoCoordinate`, a single latitude, longitude and optional altitude |
+| [coordinate.py](./coordinate.py) | `GeoCoordinate`, a single latitude, longitude and optional altitude, also read from free text |
 | [coordinates.py](./coordinates.py) | `GeoCoordinates`, an ordered batch with indexing, concatenation, path distances, bearings and altitude profiles |
 | [altitude.py](./altitude.py) | `Altitude`, read-only signed heights relative to mean sea level, broadcast to a length |
 | [cartesian/](./cartesian/README.md) | `GeocentricConversion` and `LocalTangentPlane`, Earth-centred (ECEF) and east-north-up coordinates in meters |
@@ -20,6 +20,7 @@ Array-based geographic coordinates on top of `units.Angle` and `units.Length`. E
 | [regional_mesh/](./regional_mesh/README.md) | `RegionalMeshLevel`, `RegionalMeshCode` and `RegionalMeshBounds`, the regional meshes of JIS X 0410 and their extents computed from their codes |
 | [shape/](./shape/README.md) | `GeoLineString`, `GeoLinearRing`, `GeoPolygon`, `GeoMultiPolygon` and `GeoBoundingBox`, lines and areas with point-in-polygon tests, and `GeoJsonGeometry`, their GeoJSON geometries |
 | [sexagesimal/](./sexagesimal/README.md) | `SexagesimalNotation` parsing and formatting of texts such as `35°40'52.27"N` |
+| [coordinate_text/](./coordinate_text/README.md) | `CoordinateText`, the two coordinates of a place written as free text, such as `35.6812, 139.7671` or `北緯35度40分52秒 東経139度46分1秒` |
 
 ## Examples
 

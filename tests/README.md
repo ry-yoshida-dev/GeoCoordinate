@@ -21,7 +21,8 @@ Pytest suite for `geo_coordinate`.
 | [test_shape.py](./test_shape.py) | Lengths, orientation, point-in-polygon tests and bounding boxes of the shapes, `Geodesic.area` and `perimeter`, and GeoJSON round trips and validation of `GeoJsonGeometry` |
 | [test_cartesian.py](./test_cartesian.py) | ECEF conversion of `GeocentricConversion` and east-north-up frames of `LocalTangentPlane` |
 | [test_regional_mesh.py](./test_regional_mesh.py) | Levels, exact extents, quarter digits, parents and children, the mesh a place lies in and validation of `RegionalMeshCode` |
-| [test_sexagesimal.py](./test_sexagesimal.py) | Parsing, formatting and validation of `SexagesimalNotation` |
+| [test_sexagesimal.py](./test_sexagesimal.py) | Parsing, formatting and validation of `SexagesimalNotation` and `SexagesimalComponents` |
+| [test_coordinate_text.py](./test_coordinate_text.py) | Normalization and parsing of `CoordinateText`, and the axes `GeoCoordinate.from_text` and `PlaneCoordinates.from_text` read them on |
 
 ## Examples
 

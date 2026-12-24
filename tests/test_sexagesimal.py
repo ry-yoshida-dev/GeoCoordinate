@@ -3,6 +3,7 @@ import pytest
 from units import Angle, AngleUnit
 
 from geo_coordinate import SexagesimalNotation
+from geo_coordinate.sexagesimal import SexagesimalComponents
 
 
 class TestSexagesimalNotation:
@@ -53,6 +54,10 @@ class TestSexagesimalNotation:
         with pytest.raises(ValueError, match=message):
             SexagesimalNotation.parse_latitudes([text])
 
+    def test_names_the_invalid_text_of_a_batch(self) -> None:
+        with pytest.raises(ValueError, match=r"given: .*35°61"):
+            SexagesimalNotation.parse_latitudes(["35°0'0\"N", "35°61'0\"N"])
+
     def test_rejects_latitude_letter_on_longitude(self) -> None:
         with pytest.raises(ValueError, match="LongitudeHemisphere"):
             SexagesimalNotation.parse_longitudes(["35°N"])
@@ -92,3 +97,14 @@ class TestSexagesimalNotation:
 
         with pytest.raises(ValueError, match="seconds_decimals"):
             SexagesimalNotation.format_latitudes(latitude, seconds_decimals)
+
+
+class TestSexagesimalComponents:
+    @pytest.mark.parametrize(
+        ("degrees", "minutes", "seconds"), [(-1.0, None, None), (1.0, -1.0, None), (1.0, 1.0, -1.0)]
+    )
+    def test_rejects_negative_components(
+        self, degrees: float, minutes: float | None, seconds: float | None
+    ) -> None:
+        with pytest.raises(ValueError, match="must not be negative"):
+            SexagesimalComponents("text", degrees, minutes, seconds)

@@ -12,7 +12,7 @@ Coordinate reference systems by EPSG code (`GeodeticCrs`, `JapanPlaneRectangular
 | [geodetic_crs.py](./geodetic_crs.py) | `GeodeticCrs`: Tokyo Datum, JGD2000, JGD2011 and WGS 84, with their ellipsoids |
 | [ellipsoid.py](./ellipsoid.py) | `Ellipsoid`: GRS80, WGS 84 and Bessel 1841, their axes, flattening and eccentricity |
 | [datum_transformation.py](./datum_transformation.py) | `DatumTransformation`: coordinates from one datum to another by the most accurate route of known accuracy, and the grids it lacks for better ones |
-| [plane_coordinates.py](./plane_coordinates.py) | `PlaneCoordinates`: eastings and northings on a projected CRS, with the X and Y of Japanese surveying |
+| [plane_coordinates.py](./plane_coordinates.py) | `PlaneCoordinates`: eastings and northings on a projected CRS, with the X and Y of Japanese surveying, also read from free text in the axis order of the CRS |
 | [plane_projection.py](./plane_projection.py) | `PlaneProjection`: coordinates onto any projected CRS and back, from any datum, with meridian convergence and scale factors |
 | [japan_plane_rectangular_zone.py](./japan_plane_rectangular_zone.py) | `JapanPlaneRectangularZone`: the nineteen zones of the Japan Plane Rectangular Coordinate System on JGD2011, JGD2000 or Tokyo Datum, their numbers, origins, the zone nearest to a location and whether any zone covers it |
 | [utm_zone.py](./utm_zone.py) | `UtmZone`: the zones of the Universal Transverse Mercator system on WGS 84, and over Japan on JGD2011, JGD2000 and Tokyo Datum, and the zone a location lies in |

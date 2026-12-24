@@ -7,6 +7,7 @@ from numpy.typing import NDArray
 from units import Length, LengthUnit
 
 from ..altitude import Altitude
+from ..coordinate_text import AxisDirection, CoordinateText, CoordinateTextComponent
 from .coordinate_reference_system import CoordinateReferenceSystem
 
 
@@ -90,6 +91,72 @@ class PlaneCoordinates:
         return cls(
             easting=points[:, 0].astype(np.float64),
             northing=points[:, 1].astype(np.float64),
+            crs=crs,
+            altitude=altitude,
+        )
+
+    @classmethod
+    def from_text(
+        cls,
+        text: str,
+        crs: CoordinateReferenceSystem,
+        altitude: Altitude | None = None,
+    ) -> PlaneCoordinates:
+        """
+        Build a point from its two coordinates written as free text.
+
+        The text takes any form `CoordinateText.parse` reads without degree signs,
+        such as `-35367.23, -5995.18` or `X=-35,367.23 Y=-5,995.18`. The axes of
+        `crs` tell which coordinate is which: a coordinate labelled with the
+        abbreviation of an axis, such as `X` of the north axis of a Japanese zone
+        and of the east axis of Web Mercator, or with `N` or `E`, measures that
+        axis; unlabelled coordinates come in the order of the axes of `crs`, so
+        northing first on a Japanese zone and easting first on UTM.
+
+        Parameters
+        ----------
+        text : str
+            The two coordinates in meters.
+        crs : CoordinateReferenceSystem
+            The projected CRS the point lies on.
+        altitude : Altitude | None
+            The height relative to mean sea level, or None when unknown.
+
+        Returns
+        -------
+        PlaneCoordinates
+            The point.
+
+        Raises
+        ------
+        ValueError
+            If `crs` is not a projected CRS with a north and an east axis, the text
+            is not two coordinates, carries a degree sign, a label of no axis of
+            `crs` or the same axis twice.
+        """
+        if not crs.crs.is_projected:
+            raise ValueError(f"crs must be a projected CRS, given: {crs}")
+        directions: list[AxisDirection] = [
+            AxisDirection(axis.direction.lower()) for axis in crs.crs.axis_info
+        ]
+        if len(directions) != 2:
+            raise ValueError(f"crs must have two axes, given: {crs}")
+        labels: dict[str, AxisDirection] = {"N": AxisDirection.NORTH, "E": AxisDirection.EAST}
+        labels.update(
+            {
+                axis.abbrev.upper(): direction
+                for axis, direction in zip(crs.crs.axis_info, directions, strict=True)
+            }
+        )
+        written: CoordinateText = CoordinateText.parse(text)
+        if written.first.is_angular or written.second.is_angular:
+            raise ValueError(f"plane coordinates must be lengths, not angles, given: {text!r}")
+        northing: CoordinateTextComponent
+        easting: CoordinateTextComponent
+        northing, easting = written.arrange_north_east(labels, (directions[0], directions[1]))
+        return cls(
+            easting=np.array([easting.value], dtype=np.float64),
+            northing=np.array([northing.value], dtype=np.float64),
             crs=crs,
             altitude=altitude,
         )

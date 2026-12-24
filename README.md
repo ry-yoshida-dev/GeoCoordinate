@@ -4,7 +4,7 @@
 
 GeoCoordinate (`geo_coordinate`) handles geographic coordinates built on the unit-aware `Angle` and `Length` of [Units](https://github.com/ry-yoshida-dev/Units).
 `GeoCoordinate` holds one location and `GeoCoordinates` a vectorized batch or path, with optional signed `Altitude`.
-The package measures great-circle and ellipsoidal distances, bearings and altitude profiles, reads and writes sexagesimal text and GeoJSON, and converts between the coordinate reference systems used in Japan and worldwide (JGD2011, the Japan Plane Rectangular zones, UTM, Web Mercator, geoid heights and ECEF / east-north-up frames).
+The package measures great-circle and ellipsoidal distances, bearings and altitude profiles, reads and writes sexagesimal text and GeoJSON, reads coordinates typed as free text, and converts between the coordinate reference systems used in Japan and worldwide (JGD2011, the Japan Plane Rectangular zones, UTM, Web Mercator, geoid heights and ECEF / east-north-up frames).
 
 ## Installation
 

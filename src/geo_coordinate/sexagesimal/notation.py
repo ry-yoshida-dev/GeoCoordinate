@@ -9,6 +9,7 @@ from numpy.typing import NDArray
 from units import Angle, AngleUnit, DegreesMinutesSeconds, NumericArray
 
 from ..hemisphere import LatitudeHemisphere, LongitudeHemisphere
+from .components import SexagesimalComponents
 
 
 class SexagesimalNotation:
@@ -25,14 +26,10 @@ class SexagesimalNotation:
 
     PATTERN: ClassVar[re.Pattern[str]] = re.compile(
         r"\s*(?P<leading>[NSEW])?\s*"
-        + r"(?P<degrees>\d+(?:\.\d+)?)\s*°\s*"
-        + r"(?:(?P<minutes>\d+(?:\.\d+)?)\s*['\u2032]\s*)?"
-        + r"(?:(?P<seconds>\d+(?:\.\d+)?)\s*[\"\u2033]\s*)?"
-        + r"(?P<trailing>[NSEW])?\s*",
+        + SexagesimalComponents.pattern()
+        + r"\s*(?P<trailing>[NSEW])?\s*",
         re.IGNORECASE | re.ASCII,
     )
-    SEXAGESIMAL_BASE: ClassVar[int] = 60
-    SECONDS_PER_DEGREE: ClassVar[int] = 3600
     MAX_SECONDS_DECIMALS: ClassVar[int] = 6
 
     @classmethod
@@ -149,7 +146,10 @@ class SexagesimalNotation:
         hemisphere_type: type[LatitudeHemisphere] | type[LongitudeHemisphere],
     ) -> float:
         matched: re.Match[str] | None = cls.PATTERN.fullmatch(text)
-        if matched is None:
+        components: SexagesimalComponents | None = (
+            None if matched is None else SexagesimalComponents.from_match(matched, text)
+        )
+        if matched is None or components is None:
             raise ValueError(f"invalid sexagesimal notation: {text!r}")
         letters: list[str] = [
             letter
@@ -159,27 +159,7 @@ class SexagesimalNotation:
         if len(letters) != 1:
             raise ValueError(f"exactly one hemisphere letter is required, given: {text!r}")
         hemisphere: LatitudeHemisphere | LongitudeHemisphere = hemisphere_type(letters[0].upper())
-        minutes_text: str | None = matched.group("minutes")
-        seconds_text: str | None = matched.group("seconds")
-        if seconds_text is not None and minutes_text is None:
-            raise ValueError(f"seconds require minutes, given: {text!r}")
-        degrees: float = float(matched.group("degrees"))
-        minutes: float = 0.0 if minutes_text is None else float(minutes_text)
-        seconds: float = 0.0 if seconds_text is None else float(seconds_text)
-        is_degrees_fractional_before_minutes: bool = (
-            minutes_text is not None and not degrees.is_integer()
-        )
-        is_minutes_fractional_before_seconds: bool = (
-            seconds_text is not None and not minutes.is_integer()
-        )
-        if is_degrees_fractional_before_minutes or is_minutes_fractional_before_seconds:
-            raise ValueError(f"only the last component may be fractional, given: {text!r}")
-        if minutes >= cls.SEXAGESIMAL_BASE or seconds >= cls.SEXAGESIMAL_BASE:
-            raise ValueError(f"minutes and seconds must be less than 60, given: {text!r}")
-        magnitude: float = (
-            degrees + minutes / cls.SEXAGESIMAL_BASE + seconds / cls.SECONDS_PER_DEGREE
-        )
-        return -magnitude if hemisphere.is_negative else magnitude
+        return -components.decimal_degrees if hemisphere.is_negative else components.decimal_degrees
 
     @classmethod
     def _format(
@@ -193,7 +173,7 @@ class SexagesimalNotation:
                 f"seconds_decimals must be within [0, {cls.MAX_SECONDS_DECIMALS}], "
                 + f"given: {seconds_decimals}"
             )
-        signed_seconds: NumericArray = angle.degree * cls.SECONDS_PER_DEGREE
+        signed_seconds: NumericArray = angle.degree * SexagesimalComponents.SECONDS_PER_DEGREE
         magnitude_seconds: NumericArray = np.round(np.abs(signed_seconds), seconds_decimals)
         is_negative: NDArray[np.bool_] = np.logical_and(signed_seconds < 0, magnitude_seconds > 0)
         sexagesimal: DegreesMinutesSeconds = DegreesMinutesSeconds.normalized(

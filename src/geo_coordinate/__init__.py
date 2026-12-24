@@ -3,6 +3,7 @@ Geographic coordinate module built on the unit-aware types of `units`.
 
 This module provides single coordinates and batches of latitude, longitude
 and signed altitude, hemisphere abbreviations, sexagesimal text notation,
+coordinates written as free text,
 great-circle and ellipsoidal distances, bearings from true or magnetic north,
 altitude profiles along paths, the coordinate reference systems
 that coordinates are measured in, transformed between or projected to,
@@ -21,6 +22,7 @@ from .cartesian import (
     LocalTangentPlane,
 )
 from .coordinate import GeoCoordinate
+from .coordinate_text import AxisDirection, CoordinateText, CoordinateTextComponent
 from .coordinates import GeoCoordinates
 from .geodesic import Geodesic, GeodesicInverse
 from .hemisphere import LatitudeHemisphere, LongitudeHemisphere
@@ -54,8 +56,11 @@ from .shape import (
 
 __all__ = [
     "Altitude",
+    "AxisDirection",
     "Bearing",
     "CoordinateReferenceSystem",
+    "CoordinateText",
+    "CoordinateTextComponent",
     "DatumTransformation",
     "EarthCenteredCoordinates",
     "EastNorthUp",
