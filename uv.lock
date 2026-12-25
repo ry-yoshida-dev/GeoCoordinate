@@ -13,7 +13,7 @@ exclude-newer-span = "P7D"
 [[package]]
 name = "array-type"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4#9000dfb88da405c2bff976895afdfff6a76096b4" }
+source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=main#9000dfb88da405c2bff976895afdfff6a76096b4" }
 dependencies = [
     { name = "numpy" },
 ]
@@ -134,7 +134,7 @@ dev = [
 requires-dist = [
     { name = "numpy" },
     { name = "pyproj", specifier = ">=3.6" },
-    { name = "units", git = "https://github.com/ry-yoshida-dev/Units.git?rev=main" },
+    { name = "units", git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring" },
 ]
 
 [package.metadata.requires-dev]
@@ -561,7 +561,7 @@ wheels = [
 [[package]]
 name = "units"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=main#a0bc7aab29850175234246c9fd988ff4ee57c25f" }
+source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring#746b067dd27e5e3291d41fac26ef30f8fa4bc28d" }
 dependencies = [
     { name = "array-type" },
     { name = "numpy" },
