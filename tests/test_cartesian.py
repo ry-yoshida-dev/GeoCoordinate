@@ -277,5 +277,9 @@ class TestTangentFrames:
     def test_rejects_an_ellipsoid_of_another_datum(self) -> None:
         with pytest.raises(ValueError, match="Tokyo Datum is on"):
             LocalTangentPlane(TOKYO, ellipsoid=Ellipsoid.GRS80, geodetic_crs=GeodeticCrs.TOKYO)
+        with pytest.raises(ValueError, match="Tokyo Datum is on"):
+            LocalTangentPlane.around(
+                SITE, ellipsoid=Ellipsoid.GRS80, geodetic_crs=GeodeticCrs.TOKYO
+            )
         with pytest.raises(ValueError, match=r"\(N, 3\)"):
             LocalTangentPlane(TOKYO).from_local(np.zeros(3))

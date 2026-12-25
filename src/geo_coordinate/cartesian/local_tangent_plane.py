@@ -64,19 +64,7 @@ class LocalTangentPlane:
             raise ValueError(
                 f"origin_ellipsoidal_height must be finite: {origin_ellipsoidal_height}"
             )
-        if (
-            ellipsoid is not None
-            and geodetic_crs is not None
-            and geodetic_crs.ellipsoid != ellipsoid
-        ):
-            raise ValueError(
-                f"{geodetic_crs.label} is on {geodetic_crs.ellipsoid.name}, not on {ellipsoid.name}"
-            )
-        resolved: Ellipsoid = (
-            ellipsoid
-            if ellipsoid is not None
-            else (Ellipsoid.GRS80 if geodetic_crs is None else geodetic_crs.ellipsoid)
-        )
+        resolved: Ellipsoid = self._resolved_ellipsoid(ellipsoid, geodetic_crs)
         self._origin: GeoCoordinate = origin
         self._origin_ellipsoidal_height: float = origin_ellipsoidal_height
         self._ellipsoid: Ellipsoid = resolved
@@ -88,6 +76,23 @@ class LocalTangentPlane:
         self._origin_earth_centered: NDArray[np.float64] = self._conversion.to_earth_centered(
             origin, np.array([origin_ellipsoidal_height])
         ).points[0]
+
+    @staticmethod
+    def _resolved_ellipsoid(
+        ellipsoid: Ellipsoid | None, geodetic_crs: GeodeticCrs | None
+    ) -> Ellipsoid:
+        """Return the ellipsoid of the places, checking it against their datum."""
+        if (
+            ellipsoid is not None
+            and geodetic_crs is not None
+            and geodetic_crs.ellipsoid != ellipsoid
+        ):
+            raise ValueError(
+                f"{geodetic_crs.label} is on {geodetic_crs.ellipsoid.name}, not on {ellipsoid.name}"
+            )
+        if ellipsoid is not None:
+            return ellipsoid
+        return Ellipsoid.GRS80 if geodetic_crs is None else geodetic_crs.ellipsoid
 
     @classmethod
     def around(
@@ -125,12 +130,9 @@ class LocalTangentPlane:
         ValueError
             If `position` is empty, or `ellipsoid` is not the ellipsoid of `geodetic_crs`.
         """
-        resolved: Ellipsoid = (
-            ellipsoid
-            if ellipsoid is not None
-            else (Ellipsoid.GRS80 if geodetic_crs is None else geodetic_crs.ellipsoid)
+        origin: GeodeticPosition = placement.locate(
+            position, GeocentricConversion(cls._resolved_ellipsoid(ellipsoid, geodetic_crs))
         )
-        origin: GeodeticPosition = placement.locate(position, GeocentricConversion(resolved))
         return cls(
             GeoCoordinate.from_degrees(
                 float(origin.coordinates.latitude.degree[0]),
