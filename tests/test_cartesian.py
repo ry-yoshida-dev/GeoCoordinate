@@ -201,12 +201,54 @@ class TestTangentFrames:
         np.testing.assert_allclose(plane.rotation @ plane.rotation.T, np.eye(3), atol=1e-15)
 
     def test_origin_placements(self) -> None:
-        points = np.array([[0.0, 0.0, 0.0], [2.0, 4.0, 6.0], [100.0, 5.0, 7.0]])
+        places = GeodeticPosition(
+            coordinates=GeoCoordinates.from_degrees(
+                latitude=np.array([35.0, 35.2, 35.1, 36.0]),
+                longitude=np.array([179.9, -179.8, -179.9, 179.7]),
+            ),
+            ellipsoidal_height=np.array([10.0, 30.0, 20.0, 900.0]),
+        )
+        conversion = GeocentricConversion(Ellipsoid.GRS80)
 
-        np.testing.assert_allclose(OriginPlacement.CENTROID.locate(points), [34.0, 3.0, 13.0 / 3.0])
-        np.testing.assert_allclose(OriginPlacement.MEDIAN.locate(points), [2.0, 4.0, 6.0])
-        with pytest.raises(ValueError, match=r"\(N, 3\)"):
-            OriginPlacement.MEDIAN.locate(np.zeros((0, 3)))
+        median = OriginPlacement.MEDIAN.locate(places, conversion)
+        centroid = OriginPlacement.CENTROID.locate(places, conversion)
+
+        np.testing.assert_allclose(median.coordinates.latitude.degree, [35.15])
+        np.testing.assert_allclose(median.coordinates.longitude.degree, [-180.0], atol=1e-9)
+        np.testing.assert_allclose(median.ellipsoidal_height, [25.0])
+        np.testing.assert_allclose(
+            conversion.position_to_earth_centered(centroid).points,
+            np.mean(conversion.position_to_earth_centered(places).points, axis=0)[np.newaxis],
+            atol=1e-6,
+        )
+        with pytest.raises(ValueError, match="at least one place"):
+            OriginPlacement.MEDIAN.locate(
+                GeodeticPosition(
+                    coordinates=GeoCoordinates.from_degrees(
+                        latitude=np.zeros(0), longitude=np.zeros(0)
+                    ),
+                    ellipsoidal_height=np.zeros(0),
+                ),
+                conversion,
+            )
+
+    @pytest.mark.parametrize("spread", [0.01, 0.05])
+    def test_median_origin_lies_right_under_the_places(self, spread: float) -> None:
+        generator = np.random.default_rng(1)
+        places = GeodeticPosition(
+            coordinates=GeoCoordinates.from_degrees(
+                latitude=35.68 + generator.uniform(-spread, spread, 9),
+                longitude=139.76 + generator.uniform(-spread, spread, 9),
+            ),
+            ellipsoidal_height=generator.uniform(10.0, 15.0, 9),
+        )
+
+        plane = LocalTangentPlane.around(places, OriginPlacement.MEDIAN)
+
+        assert 10.0 <= plane.origin_ellipsoidal_height <= 15.0
+        # Heights within 5 m, plus the drop of the ellipsoid below the tangent plane.
+        drop: float = (1.5 * spread * 111e3) ** 2 / (2.0 * 6.37e6)
+        assert np.max(np.abs(plane.to_local(places)[:, 2])) < 5.0 + drop
 
     def test_origin_lies_among_the_places(self) -> None:
         plane = LocalTangentPlane.around(SITE)

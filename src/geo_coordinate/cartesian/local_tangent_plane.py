@@ -130,11 +130,7 @@ class LocalTangentPlane:
             if ellipsoid is not None
             else (Ellipsoid.GRS80 if geodetic_crs is None else geodetic_crs.ellipsoid)
         )
-        conversion: GeocentricConversion = GeocentricConversion(resolved)
-        points: NDArray[np.float64] = conversion.position_to_earth_centered(position).points
-        origin: GeodeticPosition = conversion.to_geodetic(
-            EarthCenteredCoordinates.from_points(placement.locate(points)[np.newaxis])
-        )
+        origin: GeodeticPosition = placement.locate(position, GeocentricConversion(resolved))
         return cls(
             GeoCoordinate.from_degrees(
                 float(origin.coordinates.latitude.degree[0]),
