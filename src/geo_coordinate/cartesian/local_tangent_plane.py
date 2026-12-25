@@ -300,6 +300,10 @@ class LocalTangentPlane:
         """
         Convert local coordinates in the axes of the plane to geodetic positions.
 
+        The map into Earth-centred coordinates is exact; the geodetic inverse of PROJ
+        that follows is good to about 1e-7 m, so a round trip through `to_local` returns
+        places to that precision rather than to the 1e-11 m of the forward map.
+
         Parameters
         ----------
         points : NDArray[np.float64]

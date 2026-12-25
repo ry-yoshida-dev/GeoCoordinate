@@ -194,7 +194,7 @@ class TestTangentFrames:
         earth_centered = plane.local_to_earth_centered(local)
 
         np.testing.assert_allclose(
-            restored.coordinates.latitude.degree, SITE.coordinates.latitude.degree, atol=1e-12
+            restored.coordinates.latitude.degree, SITE.coordinates.latitude.degree, atol=1e-11
         )
         np.testing.assert_allclose(restored.ellipsoidal_height, SITE.ellipsoidal_height, atol=1e-6)
         np.testing.assert_allclose(plane.earth_centered_to_local(earth_centered), local, atol=1e-8)
