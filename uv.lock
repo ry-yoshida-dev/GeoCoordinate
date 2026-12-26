@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer = "2026-12-19T12:26:02.165867Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -142,7 +142,7 @@ dev = [
 requires-dist = [
     { name = "numpy" },
     { name = "pyproj", specifier = ">=3.6" },
-    { name = "units", git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring" },
+    { name = "units", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
 ]
 
 [package.metadata.requires-dev]
@@ -569,8 +569,12 @@ wheels = [
 [[package]]
 name = "units"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/Units.git?rev=auto-refactoring#265c520c02dddcfe5c9a41219154f68bd3743d0f" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "array-type" },
     { name = "numpy" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/Units/releases/download/v0.1.0/units-0.1.0.tar.gz", hash = "sha256:e9584183bb95a9eb14169932bd07053181f490244498d43882984aa854c9638b" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/Units/releases/download/v0.1.0/units-0.1.0-py3-none-any.whl", hash = "sha256:96a0f2daf18f010ec52383dd61f0ec7ca19def21545b20ecd994a409318d4487" },
 ]
