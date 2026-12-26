@@ -17,9 +17,12 @@ from .bearing import Bearing, NorthReference
 from .cartesian import (
     EarthCenteredCoordinates,
     EastNorthUp,
+    EastNorthUpBasis,
     GeocentricConversion,
     GeodeticPosition,
     LocalTangentPlane,
+    OriginPlacement,
+    TangentAxes,
 )
 from .coordinate import GeoCoordinate
 from .coordinate_text import AxisDirection, CoordinateText, CoordinateTextComponent
@@ -64,6 +67,7 @@ __all__ = [
     "DatumTransformation",
     "EarthCenteredCoordinates",
     "EastNorthUp",
+    "EastNorthUpBasis",
     "Ellipsoid",
     "GeoBoundingBox",
     "GeoCoordinate",
@@ -89,6 +93,7 @@ __all__ = [
     "LocalTangentPlane",
     "LongitudeHemisphere",
     "NorthReference",
+    "OriginPlacement",
     "PlaneCoordinates",
     "PlaneProjection",
     "RegionalMeshBounds",
@@ -96,6 +101,7 @@ __all__ = [
     "RegionalMeshLevel",
     "SexagesimalNotation",
     "SexagesimalText",
+    "TangentAxes",
     "UtmZone",
     "WebMercator",
     "WebMercatorProjection",
